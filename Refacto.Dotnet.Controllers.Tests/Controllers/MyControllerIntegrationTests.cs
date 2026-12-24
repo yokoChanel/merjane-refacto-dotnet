@@ -67,6 +67,21 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             Order? resultOrder = await _context.Orders.FindAsync(order.Id);
             Assert.Equal(resultOrder.Id, order.Id);
+
+            _context.ChangeTracker.Clear();
+            Product? usbCable = await _context.Products.SingleAsync(p => p.Name == "USB Cable");
+            Product? usbDongle = await _context.Products.SingleAsync(p => p.Name == "USB Dongle");
+            Product? butter = await _context.Products.SingleAsync(p => p.Name == "Butter");
+            Product? milk = await _context.Products.SingleAsync(p => p.Name == "Milk");
+            Product? watermelon = await _context.Products.SingleAsync(p => p.Name == "Watermelon");
+            Product? grapes = await _context.Products.SingleAsync(p => p.Name == "Grapes");
+
+            Assert.Equal(29, usbCable.Available);
+            Assert.Equal(0, usbDongle.Available);
+            Assert.Equal(29, butter.Available);
+            Assert.Equal(0, milk.Available);
+            Assert.Equal(29, watermelon.Available);
+            Assert.Equal(30, grapes.Available);
         }
 
         private static Order CreateOrder(HashSet<Product> products)

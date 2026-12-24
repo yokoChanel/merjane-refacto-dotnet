@@ -14,6 +14,48 @@ namespace Refacto.DotNet.Controllers.Services.Impl
             _ctx = ctx;
         }
 
+        public void ProcessProduct(Product p)
+        {
+            if (p.Type == "NORMAL")
+            {
+                if (p.Available > 0)
+                {
+                    p.Available -= 1;
+                    _ = _ctx.SaveChanges();
+                }
+                else if (p.LeadTime > 0)
+                {
+                    NotifyDelay(p.LeadTime, p);
+                }
+            }
+            else if (p.Type == "SEASONAL")
+            {
+                if (DateTime.Now.Date > p.SeasonStartDate &&
+                    DateTime.Now.Date < p.SeasonEndDate &&
+                    p.Available > 0)
+                {
+                    p.Available -= 1;
+                    _ = _ctx.SaveChanges();
+                }
+                else
+                {
+                    HandleSeasonalProduct(p);
+                }
+            }
+            else if (p.Type == "EXPIRABLE")
+            {
+                if (p.Available > 0 && p.ExpiryDate > DateTime.Now.Date)
+                {
+                    p.Available -= 1;
+                    _ = _ctx.SaveChanges();
+                }
+                else
+                {
+                    HandleExpiredProduct(p);
+                }
+            }
+        }
+
         public void NotifyDelay(int leadTime, Product p)
         {
             p.LeadTime = leadTime;
